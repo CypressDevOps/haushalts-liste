@@ -12,11 +12,13 @@ Eine moderne, interaktive Web-App zur Verwaltung von Haushaltsaufgaben mit Echtz
 
 ### 🎨 4 Aufgaben-Status
 
-- 🔴 **Rot** = Nicht erledigt
-- 🟠 **Orange** = Am Aufräumen
-- 🟢 **Grün** = Erledigt
-- ⬜ **Grau** = Nicht zutreffend
+- 🔴 **Zu erledigen** = Nicht erledigt
+- 🟠 **In Arbeit** = Am Aufräumen
+- 🟢 **Erledigt** = Fertig
+- ⬜ **Nicht zutreffend** = Grau
 - 🎯 **Intelligente Auswahl:** Klicke auf einen Status und wähle direkt den gewünschten Zustand
+- ⚡ **Bulk-Update:** Setze alle grauen Aufgaben auf Etagen- oder Raum-Ebene auf einmal
+- 🔍 **Filter-Funktion:** Zeige nur Etagen/Räume mit bestimmtem Status
 
 ### ⚡ Dynamische Verwaltung
 
@@ -26,6 +28,7 @@ Eine moderne, interaktive Web-App zur Verwaltung von Haushaltsaufgaben mit Echtz
 - ✏️ Alles ist editierbar
 - 🗑️ Etagen, Räume und einzelne Aufgaben löschen
 - 🔄 Reset-Button zum Zurücksetzen aller Daten
+- 🔍 Filter nach Status zur besseren Übersicht
 
 ### 💬 Kommentar-System
 
@@ -106,12 +109,38 @@ Fertig! 🎉 Deine App ist jetzt unter einer URL erreichbar.
 
 Klicke auf einen Status-Button und wähle den gewünschten Status aus dem Menü:
 
-- 🔴 **Rot** - Nicht erledigt
-- 🟠 **Orange** - Am Aufräumen
-- 🟢 **Grün** - Erledigt
-- ⬜ **Grau** - Nicht zutreffend
+- 🔴 **Zu erledigen** - Nicht erledigt
+- 🟠 **In Arbeit** - Am Aufräumen
+- 🟢 **Erledigt** - Fertig
+- ⬜ **Nicht zutreffend** - Grau
 
 Du kannst von jedem Status direkt zu jedem anderen Status springen - perfekt um schnell den richtigen Status zu setzen!
+
+### 🔍 Filtern nach Status
+
+Im Header findest du Filter-Buttons, um die Ansicht nach Status zu filtern:
+
+- **Alle** - Zeigt alle Etagen und Räume
+- **🔴 Zu erledigen** - Zeigt nur Etagen/Räume mit "Zu erledigen" Aufgaben
+- **🟠 In Arbeit** - Zeigt nur Etagen/Räume mit "In Arbeit" Aufgaben
+- **🟢 Erledigt** - Zeigt nur Etagen/Räume mit erledigten Aufgaben
+- **⬜ Nicht zutreffend** - Zeigt nur Etagen/Räume mit nicht zutreffenden Aufgaben
+
+**Beispiel:** Du möchtest sehen, was noch zu erledigen ist → Klick auf "🔴 Zu erledigen" und nur Etagen/Räume mit offenen Aufgaben werden angezeigt!
+
+### Restliche Aufgaben auf einmal setzen
+
+**Auf Etagen-Ebene:**
+Unterhalb jeder Etage findest du Buttons zum schnellen Setzen aller grauen Aufgaben der gesamten Etage:
+
+- **🔴 Zu erledigen** - Alle grauen Aufgaben der Etage
+- **🟠 In Arbeit** - Alle grauen Aufgaben der Etage
+- **🟢 Erledigt** - Alle grauen Aufgaben der Etage
+
+**Auf Raum-Ebene:**
+In jedem Raum findest du kompakte Buttons (🔴 🟠 🟢) zum schnellen Setzen aller grauen Aufgaben nur in diesem Raum!
+
+**Beispiel:** Im "Gäste WC" sind alle Aufgaben grau, aber du willst sie auf "Zu erledigen" setzen → Klick einfach auf 🔴 im Raum!
 
 ### Neue Etage hinzufügen
 
@@ -142,6 +171,24 @@ Klicke auf das 🗑️ Symbol neben dem gewünschten Element
 ### Alles zurücksetzen
 
 Klicke auf "🔄 Alles Zurücksetzen" um die Original-Daten wiederherzustellen
+
+### Benutzername-Verwaltung
+
+Beim ersten Besuch wirst du nach deinem Namen gefragt:
+
+- Gib deinen Namen ein (z.B. "Anna" oder "Max")
+- Der Name wird bei jedem Kommentar angezeigt
+- Du kannst deinen Namen später jederzeit ändern (✏️ Button im Header)
+
+**Wichtig:** Du kannst das initiale Namens-Modal nicht einfach wegklicken - du musst einen Namen eingeben!
+
+Wenn du deinen Namen später änderst:
+
+- ✅ Deine **bisherigen Kommentare** werden automatisch aktualisiert
+- ✅ Es ist **keine neue Person** - nur eine Namensänderung
+- ✅ Alle deine alten Kommentare gehören immer noch dir
+
+**Beispiel:** Du hast als "Max" kommentiert, änderst deinen Namen zu "Maximilian" → Alle deine Kommentare werden jetzt als "Maximilian" angezeigt!
 
 ### Kommentare nutzen
 
