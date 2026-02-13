@@ -4,6 +4,11 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Haushalts-Liste</title>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+
     <style>
       * {
         margin: 0;
@@ -423,6 +428,237 @@
           grid-template-columns: repeat(2, 1fr);
         }
       }
+
+      /* Chat Styles */
+      .btn-chat {
+        background: #a29bfe;
+        color: white;
+        position: relative;
+      }
+
+      .btn-chat:active {
+        transform: scale(0.95);
+        background: #6c5ce7;
+      }
+
+      .chat-badge {
+        position: absolute;
+        top: -5px;
+        right: -5px;
+        background: #ff4757;
+        color: white;
+        border-radius: 50%;
+        width: 24px;
+        height: 24px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+        font-weight: bold;
+      }
+
+      .chat-container {
+        display: flex;
+        flex-direction: column;
+        height: 70vh;
+        max-height: 600px;
+      }
+
+      .chat-messages {
+        flex: 1;
+        overflow-y: auto;
+        padding: 20px;
+        background: #f8f9fa;
+        border-radius: 10px;
+        margin-bottom: 15px;
+      }
+
+      .chat-message {
+        display: flex;
+        margin-bottom: 15px;
+        animation: slideIn 0.3s ease;
+      }
+
+      @keyframes slideIn {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .chat-message.own {
+        flex-direction: row-reverse;
+      }
+
+      .message-bubble {
+        max-width: 70%;
+        padding: 12px 16px;
+        border-radius: 18px;
+        position: relative;
+        word-wrap: break-word;
+      }
+
+      .chat-message:not(.own) .message-bubble {
+        background: white;
+        border-bottom-left-radius: 4px;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+      }
+
+      .chat-message.own .message-bubble {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-bottom-right-radius: 4px;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+      }
+
+      .message-header {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 4px;
+      }
+
+      .message-username {
+        font-weight: 600;
+        font-size: 14px;
+      }
+
+      .chat-message:not(.own) .message-username {
+        color: #667eea;
+      }
+
+      .chat-message.own .message-username {
+        color: rgba(255, 255, 255, 0.9);
+      }
+
+      .message-time {
+        font-size: 11px;
+        opacity: 0.7;
+      }
+
+      .message-text {
+        font-size: 15px;
+        line-height: 1.4;
+      }
+
+      .message-delete {
+        position: absolute;
+        top: -8px;
+        right: -8px;
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        background: #ff4757;
+        color: white;
+        border: none;
+        cursor: pointer;
+        font-size: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+        transition: opacity 0.2s;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+      }
+
+      .chat-message:hover .message-delete {
+        opacity: 1;
+      }
+
+      .message-delete:active {
+        transform: scale(0.9);
+      }
+
+      .chat-input-area {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+      }
+
+      .chat-input {
+        flex: 1;
+        padding: 12px 16px;
+        border: 2px solid #e0e0e0;
+        border-radius: 25px;
+        font-size: 15px;
+        transition: border 0.3s;
+        font-family: inherit;
+      }
+
+      .chat-input:focus {
+        outline: none;
+        border-color: #667eea;
+      }
+
+      .btn-send {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        border: none;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        font-size: 20px;
+        cursor: pointer;
+        transition: all 0.3s;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+
+      .btn-send:active {
+        transform: scale(0.9);
+      }
+
+      .btn-send:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+
+      .empty-chat {
+        text-align: center;
+        color: #95a5a6;
+        padding: 40px 20px;
+      }
+
+      .empty-chat-icon {
+        font-size: 48px;
+        margin-bottom: 10px;
+      }
+
+      .username-display {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: rgba(255, 255, 255, 0.2);
+        padding: 8px 16px;
+        border-radius: 20px;
+        font-size: 14px;
+        margin-top: 10px;
+      }
+
+      .username-display button {
+        background: rgba(255, 255, 255, 0.3);
+        border: none;
+        color: white;
+        border-radius: 50%;
+        width: 24px;
+        height: 24px;
+        cursor: pointer;
+        font-size: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: background 0.2s;
+      }
+
+      .username-display button:active {
+        background: rgba(255, 255, 255, 0.5);
+      }
     </style>
   </head>
   <body>
@@ -430,11 +666,27 @@
       <div class="header">
         <h1>🏠 Haushalts-Liste</h1>
         <div class="header-buttons">
+          <button class="btn btn-chat" onclick="openChat()">
+            💬 Kommentare
+            <span class="chat-badge" id="chatBadge" style="display: none"
+              >0</span
+            >
+          </button>
           <button class="btn btn-reset" onclick="resetAll()">
             🔄 Alles Zurücksetzen
           </button>
           <button class="btn btn-add" onclick="addFloor()">
             ➕ Neue Etage
+          </button>
+        </div>
+        <div
+          id="usernameDisplay"
+          class="username-display"
+          style="display: none"
+        >
+          <span>👤 <span id="currentUsername"></span></span>
+          <button onclick="changeUsername()" title="Benutzername ändern">
+            ✏️
           </button>
         </div>
         <div class="legend">
@@ -525,7 +777,93 @@
       </div>
     </div>
 
+    <!-- Modal for Chat/Comments -->
+    <div class="modal" id="chatModal">
+      <div class="modal-content" style="max-width: 700px">
+        <div class="modal-header">💬 Kommentare</div>
+        <div class="chat-container">
+          <div class="chat-messages" id="chatMessages">
+            <div class="empty-chat">
+              <div class="empty-chat-icon">💬</div>
+              <div>Noch keine Kommentare vorhanden</div>
+            </div>
+          </div>
+          <div class="chat-input-area">
+            <input
+              type="text"
+              class="chat-input"
+              id="chatInput"
+              placeholder="Kommentar schreiben..."
+              onkeypress="handleChatKeyPress(event)"
+            />
+            <button class="btn-send" onclick="sendMessage()" id="sendBtn">
+              ➤
+            </button>
+          </div>
+        </div>
+        <div class="modal-buttons" style="margin-top: 15px">
+          <button class="btn btn-cancel" onclick="closeChat()">
+            Schließen
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal for Username Setup -->
+    <div class="modal" id="usernameModal">
+      <div class="modal-content">
+        <div class="modal-header">👤 Willkommen!</div>
+        <div class="form-group">
+          <label for="usernameInput">Wie ist dein Name?</label>
+          <input
+            type="text"
+            id="usernameInput"
+            placeholder="z.B. Anna, Max, ..."
+            maxlength="20"
+            onkeypress="handleUsernameKeyPress(event)"
+          />
+          <p style="font-size: 12px; color: #666; margin-top: 8px">
+            Dein Name wird bei Kommentaren angezeigt
+          </p>
+        </div>
+        <div class="modal-buttons">
+          <button class="btn btn-save" onclick="saveUsername()">
+            Speichern
+          </button>
+        </div>
+      </div>
+    </div>
+
     <script>
+      // Firebase Configuration - BITTE DURCH DEINE EIGENEN WERTE ERSETZEN
+      const firebaseConfig = {
+        apiKey: "DEINE_API_KEY",
+        apiKey: "AIzaSyAXla5rMjopbFV5XGxzFoIRbIKfRHojL3U",
+        authDomain: "haushalts-liste.firebaseapp.com",
+        projectId: "haushalts-liste",
+        storageBucket: "haushalts-liste.firebasestorage.app",
+        messagingSenderId: "235962022939",
+        appId: "1:235962022939:web:6de2f8ed8fd4b4a4baccbe",
+      };
+
+      // Initialize Firebase
+      let db = null;
+      let unsubscribe = null;
+      let isFirebaseEnabled = false;
+
+      try {
+        firebase.initializeApp(firebaseConfig);
+        db = firebase.firestore();
+        isFirebaseEnabled = true;
+        console.log("✅ Firebase erfolgreich verbunden");
+      } catch (error) {
+        console.warn(
+          "⚠️ Firebase nicht konfiguriert, nutze Local Storage:",
+          error.message,
+        );
+        isFirebaseEnabled = false;
+      }
+
       // Data structure
       let data = {
         floors: [],
@@ -534,6 +872,12 @@
       let editingFloorIndex = null;
       let editingRoomIndex = null;
       let currentFloorIndex = null;
+      let isUpdatingFromFirebase = false;
+
+      // Chat data
+      let comments = [];
+      let currentUsername = null;
+      let commentUnsubscribe = null;
 
       // Status constants
       const STATUS = {
@@ -553,46 +897,46 @@
                 {
                   name: "Gäste WC",
                   tasks: [
-                    { name: "Aufräumen", status: STATUS.DONE },
-                    { name: "Reinigen", status: STATUS.NOT_DONE },
-                    { name: "Staubsaugen", status: STATUS.NOT_DONE },
-                    { name: "Wischen", status: STATUS.NOT_DONE },
+                    { name: "Aufräumen", status: STATUS.NOT_APPLICABLE },
+                    { name: "Reinigen", status: STATUS.NOT_APPLICABLE },
+                    { name: "Staubsaugen", status: STATUS.NOT_APPLICABLE },
+                    { name: "Wischen", status: STATUS.NOT_APPLICABLE },
                   ],
                 },
                 {
                   name: "Flur",
                   tasks: [
-                    { name: "Aufräumen", status: STATUS.DONE },
+                    { name: "Aufräumen", status: STATUS.NOT_APPLICABLE },
                     { name: "Reinigen", status: STATUS.NOT_APPLICABLE },
-                    { name: "Staubsaugen", status: STATUS.DONE },
-                    { name: "Wischen", status: STATUS.NOT_DONE },
+                    { name: "Staubsaugen", status: STATUS.NOT_APPLICABLE },
+                    { name: "Wischen", status: STATUS.NOT_APPLICABLE },
                   ],
                 },
                 {
                   name: "Küche",
                   tasks: [
-                    { name: "Aufräumen", status: STATUS.DONE },
+                    { name: "Aufräumen", status: STATUS.NOT_APPLICABLE },
                     { name: "Reinigen", status: STATUS.NOT_APPLICABLE },
-                    { name: "Staubsaugen", status: STATUS.DONE },
-                    { name: "Wischen", status: STATUS.NOT_DONE },
+                    { name: "Staubsaugen", status: STATUS.NOT_APPLICABLE },
+                    { name: "Wischen", status: STATUS.NOT_APPLICABLE },
                   ],
                 },
                 {
                   name: "Wohnzimmer",
                   tasks: [
-                    { name: "Aufräumen", status: STATUS.DONE },
+                    { name: "Aufräumen", status: STATUS.NOT_APPLICABLE },
                     { name: "Reinigen", status: STATUS.NOT_APPLICABLE },
-                    { name: "Staubsaugen", status: STATUS.DONE },
-                    { name: "Wischen", status: STATUS.NOT_DONE },
+                    { name: "Staubsaugen", status: STATUS.NOT_APPLICABLE },
+                    { name: "Wischen", status: STATUS.NOT_APPLICABLE },
                   ],
                 },
                 {
                   name: "Treppenhaus",
                   tasks: [
-                    { name: "Aufräumen", status: STATUS.DONE },
+                    { name: "Aufräumen", status: STATUS.NOT_APPLICABLE },
                     { name: "Reinigen", status: STATUS.NOT_APPLICABLE },
-                    { name: "Staubsaugen", status: STATUS.DONE },
-                    { name: "Wischen", status: STATUS.NOT_DONE },
+                    { name: "Staubsaugen", status: STATUS.NOT_APPLICABLE },
+                    { name: "Wischen", status: STATUS.NOT_APPLICABLE },
                   ],
                 },
               ],
@@ -603,55 +947,55 @@
                 {
                   name: "Bad",
                   tasks: [
-                    { name: "Aufräumen", status: STATUS.NOT_DONE },
-                    { name: "Reinigen", status: STATUS.DONE },
-                    { name: "Staubsaugen", status: STATUS.DONE },
-                    { name: "Wischen", status: STATUS.NOT_DONE },
+                    { name: "Aufräumen", status: STATUS.NOT_APPLICABLE },
+                    { name: "Reinigen", status: STATUS.NOT_APPLICABLE },
+                    { name: "Staubsaugen", status: STATUS.NOT_APPLICABLE },
+                    { name: "Wischen", status: STATUS.NOT_APPLICABLE },
                   ],
                 },
                 {
                   name: "Flur",
                   tasks: [
-                    { name: "Aufräumen", status: STATUS.DONE },
+                    { name: "Aufräumen", status: STATUS.NOT_APPLICABLE },
                     { name: "Reinigen", status: STATUS.NOT_APPLICABLE },
-                    { name: "Staubsaugen", status: STATUS.DONE },
-                    { name: "Wischen", status: STATUS.NOT_DONE },
+                    { name: "Staubsaugen", status: STATUS.NOT_APPLICABLE },
+                    { name: "Wischen", status: STATUS.NOT_APPLICABLE },
                   ],
                 },
                 {
                   name: "Kinderzimmer 1",
                   tasks: [
-                    { name: "Aufräumen", status: STATUS.DONE },
+                    { name: "Aufräumen", status: STATUS.NOT_APPLICABLE },
                     { name: "Reinigen", status: STATUS.NOT_APPLICABLE },
-                    { name: "Staubsaugen", status: STATUS.DONE },
-                    { name: "Wischen", status: STATUS.NOT_DONE },
+                    { name: "Staubsaugen", status: STATUS.NOT_APPLICABLE },
+                    { name: "Wischen", status: STATUS.NOT_APPLICABLE },
                   ],
                 },
                 {
                   name: "Kinderzimmer 2",
                   tasks: [
-                    { name: "Aufräumen", status: STATUS.DONE },
+                    { name: "Aufräumen", status: STATUS.NOT_APPLICABLE },
                     { name: "Reinigen", status: STATUS.NOT_APPLICABLE },
-                    { name: "Staubsaugen", status: STATUS.DONE },
-                    { name: "Wischen", status: STATUS.NOT_DONE },
+                    { name: "Staubsaugen", status: STATUS.NOT_APPLICABLE },
+                    { name: "Wischen", status: STATUS.NOT_APPLICABLE },
                   ],
                 },
                 {
                   name: "Büro",
                   tasks: [
-                    { name: "Aufräumen", status: STATUS.NOT_DONE },
+                    { name: "Aufräumen", status: STATUS.NOT_APPLICABLE },
                     { name: "Reinigen", status: STATUS.NOT_APPLICABLE },
-                    { name: "Staubsaugen", status: STATUS.NOT_DONE },
-                    { name: "Wischen", status: STATUS.NOT_DONE },
+                    { name: "Staubsaugen", status: STATUS.NOT_APPLICABLE },
+                    { name: "Wischen", status: STATUS.NOT_APPLICABLE },
                   ],
                 },
                 {
                   name: "Treppenhaus",
                   tasks: [
-                    { name: "Aufräumen", status: STATUS.DONE },
+                    { name: "Aufräumen", status: STATUS.NOT_APPLICABLE },
                     { name: "Reinigen", status: STATUS.NOT_APPLICABLE },
-                    { name: "Staubsaugen", status: STATUS.DONE },
-                    { name: "Wischen", status: STATUS.NOT_DONE },
+                    { name: "Staubsaugen", status: STATUS.NOT_APPLICABLE },
+                    { name: "Wischen", status: STATUS.NOT_APPLICABLE },
                   ],
                 },
               ],
@@ -662,28 +1006,28 @@
                 {
                   name: "Bad",
                   tasks: [
-                    { name: "Aufräumen", status: STATUS.DONE },
-                    { name: "Reinigen", status: STATUS.DONE },
-                    { name: "Staubsaugen", status: STATUS.DONE },
-                    { name: "Wischen", status: STATUS.NOT_DONE },
+                    { name: "Aufräumen", status: STATUS.NOT_APPLICABLE },
+                    { name: "Reinigen", status: STATUS.NOT_APPLICABLE },
+                    { name: "Staubsaugen", status: STATUS.NOT_APPLICABLE },
+                    { name: "Wischen", status: STATUS.NOT_APPLICABLE },
                   ],
                 },
                 {
                   name: "Flur",
                   tasks: [
-                    { name: "Aufräumen", status: STATUS.DONE },
+                    { name: "Aufräumen", status: STATUS.NOT_APPLICABLE },
                     { name: "Reinigen", status: STATUS.NOT_APPLICABLE },
-                    { name: "Staubsaugen", status: STATUS.DONE },
-                    { name: "Wischen", status: STATUS.NOT_DONE },
+                    { name: "Staubsaugen", status: STATUS.NOT_APPLICABLE },
+                    { name: "Wischen", status: STATUS.NOT_APPLICABLE },
                   ],
                 },
                 {
                   name: "Schlafzimmer",
                   tasks: [
-                    { name: "Aufräumen", status: STATUS.DONE },
+                    { name: "Aufräumen", status: STATUS.NOT_APPLICABLE },
                     { name: "Reinigen", status: STATUS.NOT_APPLICABLE },
-                    { name: "Staubsaugen", status: STATUS.DONE },
-                    { name: "Wischen", status: STATUS.NOT_DONE },
+                    { name: "Staubsaugen", status: STATUS.NOT_APPLICABLE },
+                    { name: "Wischen", status: STATUS.NOT_APPLICABLE },
                   ],
                 },
               ],
@@ -693,18 +1037,92 @@
         saveData();
       }
 
-      // Local Storage functions
-      function saveData() {
+      // Storage functions (Firebase + Local Storage)
+      async function saveData() {
+        if (isUpdatingFromFirebase) return; // Verhindere Loop
+
+        // Immer im Local Storage speichern als Backup
         localStorage.setItem("haushaltsListe", JSON.stringify(data));
+
+        // In Firebase speichern wenn aktiviert
+        if (isFirebaseEnabled && db) {
+          try {
+            await db.collection("haushaltsListe").doc("data").set({
+              floors: data.floors,
+              lastUpdate: firebase.firestore.FieldValue.serverTimestamp(),
+            });
+            console.log("✅ Daten in Firebase gespeichert");
+          } catch (error) {
+            console.error("❌ Firebase Speicherfehler:", error);
+            alert(
+              "Warnung: Daten konnten nicht synchronisiert werden. Sie werden nur lokal gespeichert.",
+            );
+          }
+        }
       }
 
-      function loadData() {
+      async function loadData() {
+        if (isFirebaseEnabled && db) {
+          // Lade von Firebase
+          try {
+            const doc = await db.collection("haushaltsListe").doc("data").get();
+            if (doc.exists) {
+              const firebaseData = doc.data();
+              data = { floors: firebaseData.floors || [] };
+
+              // Speichere auch im Local Storage als Backup
+              localStorage.setItem("haushaltsListe", JSON.stringify(data));
+
+              console.log("✅ Daten von Firebase geladen");
+
+              // Richte Echtzeit-Listener ein
+              setupRealtimeListener();
+              return;
+            } else {
+              console.log("ℹ️ Keine Firebase-Daten gefunden, initialisiere...");
+              initializeDefaultData();
+              return;
+            }
+          } catch (error) {
+            console.error("❌ Firebase Ladefehler:", error);
+            // Fallback zu Local Storage
+          }
+        }
+
+        // Fallback: Local Storage
         const saved = localStorage.getItem("haushaltsListe");
         if (saved) {
           data = JSON.parse(saved);
+          console.log("✅ Daten von Local Storage geladen");
         } else {
           initializeDefaultData();
         }
+      }
+
+      // Echtzeit-Synchronisation
+      function setupRealtimeListener() {
+        if (!isFirebaseEnabled || !db) return;
+
+        unsubscribe = db
+          .collection("haushaltsListe")
+          .doc("data")
+          .onSnapshot(
+            (doc) => {
+              if (doc.exists && !isUpdatingFromFirebase) {
+                const firebaseData = doc.data();
+                isUpdatingFromFirebase = true;
+                data = { floors: firebaseData.floors || [] };
+                render();
+                console.log("🔄 Daten automatisch synchronisiert");
+                setTimeout(() => {
+                  isUpdatingFromFirebase = false;
+                }, 100);
+              }
+            },
+            (error) => {
+              console.error("❌ Echtzeit-Listener Fehler:", error);
+            },
+          );
       }
 
       // Render functions
@@ -911,7 +1329,7 @@
         floor.rooms.forEach((room) => {
           room.tasks.push({
             name: name,
-            status: STATUS.NOT_DONE,
+            status: STATUS.NOT_APPLICABLE,
           });
         });
 
@@ -945,6 +1363,261 @@
         }
       }
 
+      // ===== CHAT FUNCTIONS =====
+
+      // Username Management
+      function loadUsername() {
+        const saved = localStorage.getItem("haushaltsListeUsername");
+        if (saved) {
+          currentUsername = saved;
+          updateUsernameDisplay();
+        } else {
+          openUsernameModal();
+        }
+      }
+
+      function updateUsernameDisplay() {
+        if (currentUsername) {
+          document.getElementById("currentUsername").textContent =
+            currentUsername;
+          document.getElementById("usernameDisplay").style.display =
+            "inline-flex";
+        } else {
+          document.getElementById("usernameDisplay").style.display = "none";
+        }
+      }
+
+      function openUsernameModal() {
+        document.getElementById("usernameInput").value = currentUsername || "";
+        document.getElementById("usernameModal").classList.add("active");
+        setTimeout(() => document.getElementById("usernameInput").focus(), 100);
+      }
+
+      function changeUsername() {
+        openUsernameModal();
+      }
+
+      function saveUsername() {
+        const username = document.getElementById("usernameInput").value.trim();
+        if (!username) {
+          alert("Bitte gib einen Namen ein");
+          return;
+        }
+
+        currentUsername = username;
+        localStorage.setItem("haushaltsListeUsername", username);
+        updateUsernameDisplay();
+        document.getElementById("usernameModal").classList.remove("active");
+      }
+
+      function handleUsernameKeyPress(event) {
+        if (event.key === "Enter") {
+          saveUsername();
+        }
+      }
+
+      // Chat/Comments Management
+      async function loadComments() {
+        if (isFirebaseEnabled && db) {
+          try {
+            const snapshot = await db
+              .collection("haushaltsListe")
+              .doc("comments")
+              .get();
+
+            if (snapshot.exists) {
+              comments = snapshot.data().messages || [];
+              localStorage.setItem(
+                "haushaltsListeComments",
+                JSON.stringify(comments),
+              );
+            } else {
+              comments = [];
+            }
+
+            setupCommentsListener();
+          } catch (error) {
+            console.error("❌ Fehler beim Laden der Kommentare:", error);
+            const saved = localStorage.getItem("haushaltsListeComments");
+            comments = saved ? JSON.parse(saved) : [];
+          }
+        } else {
+          const saved = localStorage.getItem("haushaltsListeComments");
+          comments = saved ? JSON.parse(saved) : [];
+        }
+
+        updateChatBadge();
+      }
+
+      function setupCommentsListener() {
+        if (!isFirebaseEnabled || !db) return;
+
+        commentUnsubscribe = db
+          .collection("haushaltsListe")
+          .doc("comments")
+          .onSnapshot(
+            (doc) => {
+              if (doc.exists) {
+                comments = doc.data().messages || [];
+                localStorage.setItem(
+                  "haushaltsListeComments",
+                  JSON.stringify(comments),
+                );
+                renderChat();
+                updateChatBadge();
+              }
+            },
+            (error) => {
+              console.error("❌ Kommentar-Listener Fehler:", error);
+            },
+          );
+      }
+
+      async function saveComments() {
+        localStorage.setItem(
+          "haushaltsListeComments",
+          JSON.stringify(comments),
+        );
+
+        if (isFirebaseEnabled && db) {
+          try {
+            await db.collection("haushaltsListe").doc("comments").set({
+              messages: comments,
+              lastUpdate: firebase.firestore.FieldValue.serverTimestamp(),
+            });
+          } catch (error) {
+            console.error("❌ Fehler beim Speichern der Kommentare:", error);
+          }
+        }
+      }
+
+      function openChat() {
+        if (!currentUsername) {
+          openUsernameModal();
+          return;
+        }
+
+        document.getElementById("chatModal").classList.add("active");
+        renderChat();
+        setTimeout(() => {
+          const messagesDiv = document.getElementById("chatMessages");
+          messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        }, 100);
+      }
+
+      function closeChat() {
+        document.getElementById("chatModal").classList.remove("active");
+      }
+
+      function renderChat() {
+        const messagesDiv = document.getElementById("chatMessages");
+
+        if (comments.length === 0) {
+          messagesDiv.innerHTML = `
+            <div class="empty-chat">
+              <div class="empty-chat-icon">💬</div>
+              <div>Noch keine Kommentare vorhanden</div>
+            </div>
+          `;
+          return;
+        }
+
+        messagesDiv.innerHTML = comments
+          .map((comment, index) => {
+            const isOwn = comment.username === currentUsername;
+            const date = new Date(comment.timestamp);
+            const timeStr = date.toLocaleTimeString("de-DE", {
+              hour: "2-digit",
+              minute: "2-digit",
+            });
+            const dateStr = date.toLocaleDateString("de-DE", {
+              day: "2-digit",
+              month: "2-digit",
+            });
+
+            return `
+            <div class="chat-message ${isOwn ? "own" : ""}">
+              <div class="message-bubble">
+                ${isOwn ? `<button class="message-delete" onclick="deleteComment(${index})" title="Löschen">×</button>` : ""}
+                <div class="message-header">
+                  <div class="message-username">${comment.username}</div>
+                  <div class="message-time">${dateStr} ${timeStr}</div>
+                </div>
+                <div class="message-text">${escapeHtml(comment.text)}</div>
+              </div>
+            </div>
+          `;
+          })
+          .join("");
+
+        setTimeout(() => {
+          messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        }, 50);
+      }
+
+      async function sendMessage() {
+        if (!currentUsername) {
+          openUsernameModal();
+          return;
+        }
+
+        const input = document.getElementById("chatInput");
+        const text = input.value.trim();
+
+        if (!text) return;
+
+        const comment = {
+          username: currentUsername,
+          text: text,
+          timestamp: new Date().toISOString(),
+          id: Date.now() + "_" + Math.random().toString(36).substr(2, 9),
+        };
+
+        comments.push(comment);
+        input.value = "";
+
+        await saveComments();
+        renderChat();
+        updateChatBadge();
+      }
+
+      async function deleteComment(index) {
+        if (comments[index].username !== currentUsername) {
+          alert("Du kannst nur deine eigenen Kommentare löschen!");
+          return;
+        }
+
+        if (confirm("Möchtest du diesen Kommentar wirklich löschen?")) {
+          comments.splice(index, 1);
+          await saveComments();
+          renderChat();
+          updateChatBadge();
+        }
+      }
+
+      function handleChatKeyPress(event) {
+        if (event.key === "Enter" && !event.shiftKey) {
+          event.preventDefault();
+          sendMessage();
+        }
+      }
+
+      function updateChatBadge() {
+        const badge = document.getElementById("chatBadge");
+        if (comments.length > 0) {
+          badge.textContent = comments.length;
+          badge.style.display = "flex";
+        } else {
+          badge.style.display = "none";
+        }
+      }
+
+      function escapeHtml(text) {
+        const div = document.createElement("div");
+        div.textContent = text;
+        return div.innerHTML;
+      }
+
       // Close modal when clicking outside
       document.querySelectorAll(".modal").forEach((modal) => {
         modal.addEventListener("click", (e) => {
@@ -955,8 +1628,18 @@
       });
 
       // Initialize
-      loadData();
-      render();
+      (async function () {
+        loadUsername();
+        await loadData();
+        await loadComments();
+        render();
+
+        // Zeige Status-Nachricht
+        const statusMsg = isFirebaseEnabled
+          ? "🌐 Echtzeit-Synchronisation aktiv"
+          : "💾 Local Storage Modus";
+        console.log(statusMsg);
+      })();
     </script>
   </body>
 </html>
