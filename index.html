@@ -1317,9 +1317,11 @@
 
         floor.rooms.forEach((room) => {
           room.tasks.forEach((task) => {
-            // Ändere alle Aufgaben auf den neuen Status
-            task.status = newStatus;
-            changedCount++;
+            // Ändere nur Aufgaben mit Status "nicht zutreffend" (grau)
+            if (task.status === STATUS.NOT_APPLICABLE) {
+              task.status = newStatus;
+              changedCount++;
+            }
           });
         });
 
@@ -1347,9 +1349,11 @@
         let changedCount = 0;
 
         room.tasks.forEach((task) => {
-          // Ändere alle Aufgaben auf den neuen Status
-          task.status = newStatus;
-          changedCount++;
+          // Ändere nur Aufgaben mit Status "nicht zutreffend" (grau)
+          if (task.status === STATUS.NOT_APPLICABLE) {
+            task.status = newStatus;
+            changedCount++;
+          }
         });
 
         if (changedCount > 0) {
