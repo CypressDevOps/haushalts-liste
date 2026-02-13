@@ -429,6 +429,110 @@
         }
       }
 
+      /* Status Selector Menu */
+      .status-selector {
+        position: fixed;
+        background: white;
+        border-radius: 15px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        padding: 12px;
+        z-index: 2000;
+        display: none;
+        animation: popIn 0.2s ease;
+      }
+
+      @keyframes popIn {
+        from {
+          opacity: 0;
+          transform: scale(0.9);
+        }
+        to {
+          opacity: 1;
+          transform: scale(1);
+        }
+      }
+
+      .status-selector.active {
+        display: block;
+      }
+
+      .status-option {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 16px;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: all 0.2s;
+        font-size: 15px;
+        font-weight: 500;
+        margin-bottom: 4px;
+      }
+
+      .status-option:last-child {
+        margin-bottom: 0;
+      }
+
+      .status-option:hover {
+        background: #f8f9fa;
+        transform: translateX(5px);
+      }
+
+      .status-option:active {
+        transform: scale(0.98);
+      }
+
+      .status-option-circle {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+        font-weight: bold;
+        flex-shrink: 0;
+      }
+
+      .status-option-circle.not-done {
+        background: #ff4757;
+        color: white;
+      }
+
+      .status-option-circle.in-progress {
+        background: #ffa502;
+        color: white;
+      }
+
+      .status-option-circle.done {
+        background: #2ed573;
+        color: white;
+      }
+
+      .status-option-circle.not-applicable {
+        background: #95a5a6;
+        color: white;
+      }
+
+      .status-option-label {
+        color: #2c3e50;
+      }
+
+      .status-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.3);
+        z-index: 1999;
+        display: none;
+      }
+
+      .status-overlay.active {
+        display: block;
+      }
+
       /* Chat Styles */
       .btn-chat {
         background: #a29bfe;
@@ -726,6 +830,31 @@
       </div>
     </div>
 
+    <!-- Status Selector Overlay & Menu -->
+    <div
+      class="status-overlay"
+      id="statusOverlay"
+      onclick="closeStatusSelector()"
+    ></div>
+    <div class="status-selector" id="statusSelector">
+      <div class="status-option" onclick="setStatus('not-done')">
+        <div class="status-option-circle not-done"></div>
+        <div class="status-option-label">Nicht erledigt</div>
+      </div>
+      <div class="status-option" onclick="setStatus('in-progress')">
+        <div class="status-option-circle in-progress"></div>
+        <div class="status-option-label">Am Aufräumen</div>
+      </div>
+      <div class="status-option" onclick="setStatus('done')">
+        <div class="status-option-circle done"></div>
+        <div class="status-option-label">Erledigt</div>
+      </div>
+      <div class="status-option" onclick="setStatus('not-applicable')">
+        <div class="status-option-circle not-applicable">-</div>
+        <div class="status-option-label">Nicht zutreffend</div>
+      </div>
+    </div>
+
     <!-- Modal for adding/editing rooms -->
     <div class="modal" id="roomModal">
       <div class="modal-content">
@@ -878,6 +1007,11 @@
       let comments = [];
       let currentUsername = null;
       let commentUnsubscribe = null;
+
+      // Status selector data
+      let currentStatusFloorIndex = null;
+      let currentStatusRoomIndex = null;
+      let currentStatusTaskIndex = null;
 
       // Status constants
       const STATUS = {
@@ -1163,7 +1297,7 @@
                             <button class="task-delete-btn" onclick="deleteTask(${floorIndex}, ${roomIndex}, ${taskIndex})">×</button>
                             <div class="task-name">${task.name}</div>
                             <button class="status-btn status-${task.status}" 
-                                    onclick="toggleStatus(${floorIndex}, ${roomIndex}, ${taskIndex})">
+                                    onclick="toggleStatus(${floorIndex}, ${roomIndex}, ${taskIndex}, event)">
                                 ${task.status === STATUS.NOT_APPLICABLE ? "-" : ""}
                             </button>
                         </div>
@@ -1189,19 +1323,70 @@
         });
       }
 
-      // Status toggle function
-      function toggleStatus(floorIndex, roomIndex, taskIndex) {
-        const task = data.floors[floorIndex].rooms[roomIndex].tasks[taskIndex];
-        const statusOrder = [
-          STATUS.NOT_DONE,
-          STATUS.IN_PROGRESS,
-          STATUS.DONE,
-          STATUS.NOT_APPLICABLE,
-        ];
-        const currentIndex = statusOrder.indexOf(task.status);
-        task.status = statusOrder[(currentIndex + 1) % statusOrder.length];
+      // Status selector functions
+      function toggleStatus(floorIndex, roomIndex, taskIndex, event) {
+        // Speichere die aktuellen Indizes
+        currentStatusFloorIndex = floorIndex;
+        currentStatusRoomIndex = roomIndex;
+        currentStatusTaskIndex = taskIndex;
+
+        // Hole das geklickte Element und dessen Position
+        const button = event?.target || event?.currentTarget;
+        const rect = button.getBoundingClientRect();
+
+        // Positioniere das Menü
+        const selector = document.getElementById("statusSelector");
+        const overlay = document.getElementById("statusOverlay");
+
+        // Berechne Position (zentriert über dem Button, aber im Viewport)
+        let top = rect.top + window.scrollY - selector.offsetHeight - 10;
+        let left = rect.left + window.scrollX + rect.width / 2 - 100;
+
+        // Prüfe ob Menü oben aus dem Viewport rausgeht
+        if (top < window.scrollY + 10) {
+          top = rect.bottom + window.scrollY + 10; // Zeige unter dem Button
+        }
+
+        // Prüfe horizontale Position
+        if (left < 10) left = 10;
+        if (left + 200 > window.innerWidth - 10) {
+          left = window.innerWidth - 210;
+        }
+
+        selector.style.top = `${top}px`;
+        selector.style.left = `${left}px`;
+
+        // Zeige Menü und Overlay
+        overlay.classList.add("active");
+        selector.classList.add("active");
+      }
+
+      function setStatus(newStatus) {
+        if (
+          currentStatusFloorIndex === null ||
+          currentStatusRoomIndex === null ||
+          currentStatusTaskIndex === null
+        ) {
+          return;
+        }
+
+        const task =
+          data.floors[currentStatusFloorIndex].rooms[currentStatusRoomIndex]
+            .tasks[currentStatusTaskIndex];
+        task.status = newStatus;
+
         saveData();
         render();
+        closeStatusSelector();
+      }
+
+      function closeStatusSelector() {
+        document.getElementById("statusSelector").classList.remove("active");
+        document.getElementById("statusOverlay").classList.remove("active");
+
+        currentStatusFloorIndex = null;
+        currentStatusRoomIndex = null;
+        currentStatusTaskIndex = null;
       }
 
       // Floor functions

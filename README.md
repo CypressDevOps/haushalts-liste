@@ -16,6 +16,7 @@ Eine moderne, interaktive Web-App zur Verwaltung von Haushaltsaufgaben mit Echtz
 - 🟠 **Orange** = Am Aufräumen
 - 🟢 **Grün** = Erledigt
 - ⬜ **Grau** = Nicht zutreffend
+- 🎯 **Intelligente Auswahl:** Klicke auf einen Status und wähle direkt den gewünschten Zustand
 
 ### ⚡ Dynamische Verwaltung
 
@@ -103,9 +104,14 @@ Fertig! 🎉 Deine App ist jetzt unter einer URL erreichbar.
 
 ### Status ändern
 
-Tippe auf einen Status-Button, um durch die Zustände zu wechseln:
+Klicke auf einen Status-Button und wähle den gewünschten Status aus dem Menü:
 
-- Rot → Orange → Grün → Grau → Rot ...
+- 🔴 **Rot** - Nicht erledigt
+- 🟠 **Orange** - Am Aufräumen
+- 🟢 **Grün** - Erledigt
+- ⬜ **Grau** - Nicht zutreffend
+
+Du kannst von jedem Status direkt zu jedem anderen Status springen - perfekt um schnell den richtigen Status zu setzen!
 
 ### Neue Etage hinzufügen
 
