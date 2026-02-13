@@ -1,0 +1,962 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Haushalts-Liste</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica,
+          Arial, sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        padding: 10px;
+        color: #333;
+      }
+
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        overflow: hidden;
+      }
+
+      .header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 20px;
+        text-align: center;
+      }
+
+      .header h1 {
+        font-size: 28px;
+        margin-bottom: 10px;
+      }
+
+      .header-buttons {
+        display: flex;
+        gap: 10px;
+        justify-content: center;
+        flex-wrap: wrap;
+        margin-top: 15px;
+      }
+
+      .btn {
+        padding: 12px 24px;
+        border: none;
+        border-radius: 25px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+        min-width: 120px;
+        touch-action: manipulation;
+      }
+
+      .btn-reset {
+        background: #ff4757;
+        color: white;
+      }
+
+      .btn-reset:active {
+        transform: scale(0.95);
+        background: #ee5a6f;
+      }
+
+      .btn-add {
+        background: #2ed573;
+        color: white;
+      }
+
+      .btn-add:active {
+        transform: scale(0.95);
+        background: #26de81;
+      }
+
+      .content {
+        padding: 20px;
+      }
+
+      .floor {
+        margin-bottom: 30px;
+        border: 2px solid #e0e0e0;
+        border-radius: 15px;
+        overflow: hidden;
+        background: #fafafa;
+      }
+
+      .floor-header {
+        background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        color: white;
+        padding: 15px 20px;
+        font-size: 22px;
+        font-weight: bold;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .floor-header-buttons {
+        display: flex;
+        gap: 8px;
+      }
+
+      .btn-small {
+        padding: 8px 16px;
+        border: none;
+        border-radius: 20px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        background: rgba(255, 255, 255, 0.3);
+        color: white;
+        transition: all 0.2s;
+        touch-action: manipulation;
+      }
+
+      .btn-small:active {
+        transform: scale(0.95);
+        background: rgba(255, 255, 255, 0.5);
+      }
+
+      .rooms-container {
+        padding: 15px;
+      }
+
+      .room {
+        background: white;
+        border-radius: 12px;
+        padding: 15px;
+        margin-bottom: 15px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      }
+
+      .room-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 12px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid #f0f0f0;
+      }
+
+      .room-name {
+        font-size: 18px;
+        font-weight: 600;
+        color: #2c3e50;
+      }
+
+      .room-actions {
+        display: flex;
+        gap: 5px;
+      }
+
+      .btn-icon {
+        width: 32px;
+        height: 32px;
+        border: none;
+        border-radius: 50%;
+        cursor: pointer;
+        font-size: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.2s;
+        touch-action: manipulation;
+      }
+
+      .btn-edit {
+        background: #3498db;
+        color: white;
+      }
+
+      .btn-delete {
+        background: #e74c3c;
+        color: white;
+      }
+
+      .btn-icon:active {
+        transform: scale(0.9);
+      }
+
+      .tasks {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+        gap: 10px;
+      }
+
+      .task {
+        background: #f8f9fa;
+        border-radius: 10px;
+        padding: 12px;
+        text-align: center;
+        position: relative;
+      }
+
+      .task-name {
+        font-size: 14px;
+        font-weight: 500;
+        margin-bottom: 8px;
+        color: #555;
+      }
+
+      .status-btn {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        border: 3px solid #ddd;
+        cursor: pointer;
+        transition: all 0.3s;
+        font-size: 24px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto;
+        touch-action: manipulation;
+      }
+
+      .status-btn:active {
+        transform: scale(0.9);
+      }
+
+      .status-not-done {
+        background: #ff4757;
+        border-color: #ff4757;
+      }
+
+      .status-in-progress {
+        background: #ffa502;
+        border-color: #ffa502;
+      }
+
+      .status-done {
+        background: #2ed573;
+        border-color: #2ed573;
+      }
+
+      .status-not-applicable {
+        background: #95a5a6;
+        border-color: #95a5a6;
+        color: white;
+        font-size: 32px;
+        font-weight: bold;
+      }
+
+      .modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.7);
+        z-index: 1000;
+        justify-content: center;
+        align-items: center;
+        padding: 20px;
+      }
+
+      .modal.active {
+        display: flex;
+      }
+
+      .modal-content {
+        background: white;
+        border-radius: 20px;
+        padding: 30px;
+        max-width: 500px;
+        width: 100%;
+        max-height: 90vh;
+        overflow-y: auto;
+      }
+
+      .modal-header {
+        font-size: 24px;
+        font-weight: bold;
+        margin-bottom: 20px;
+        color: #2c3e50;
+      }
+
+      .form-group {
+        margin-bottom: 20px;
+      }
+
+      .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 600;
+        color: #555;
+      }
+
+      .form-group input {
+        width: 100%;
+        padding: 12px;
+        border: 2px solid #e0e0e0;
+        border-radius: 10px;
+        font-size: 16px;
+        transition: border 0.3s;
+      }
+
+      .form-group input:focus {
+        outline: none;
+        border-color: #667eea;
+      }
+
+      .modal-buttons {
+        display: flex;
+        gap: 10px;
+        margin-top: 25px;
+      }
+
+      .btn-cancel {
+        background: #95a5a6;
+        color: white;
+        flex: 1;
+      }
+
+      .btn-save {
+        background: #2ed573;
+        color: white;
+        flex: 1;
+      }
+
+      .legend {
+        background: white;
+        border-radius: 12px;
+        padding: 15px;
+        margin-top: 20px;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+        gap: 12px;
+      }
+
+      .legend-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 14px;
+      }
+
+      .legend-circle {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        flex-shrink: 0;
+      }
+
+      .task-delete-btn {
+        position: absolute;
+        top: 5px;
+        right: 5px;
+        width: 24px;
+        height: 24px;
+        border: none;
+        border-radius: 50%;
+        background: #e74c3c;
+        color: white;
+        cursor: pointer;
+        font-size: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0.8;
+        transition: opacity 0.2s;
+      }
+
+      .task-delete-btn:active {
+        opacity: 1;
+        transform: scale(0.9);
+      }
+
+      @media (max-width: 768px) {
+        .header h1 {
+          font-size: 24px;
+        }
+
+        .tasks {
+          grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+        }
+
+        .btn {
+          min-width: 100px;
+          padding: 10px 20px;
+          font-size: 14px;
+        }
+
+        .floor-header {
+          font-size: 18px;
+          padding: 12px 15px;
+        }
+
+        .room-name {
+          font-size: 16px;
+        }
+
+        .legend {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+
+      @media (max-width: 480px) {
+        body {
+          padding: 5px;
+        }
+
+        .container {
+          border-radius: 15px;
+        }
+
+        .content {
+          padding: 10px;
+        }
+
+        .tasks {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="header">
+        <h1>🏠 Haushalts-Liste</h1>
+        <div class="header-buttons">
+          <button class="btn btn-reset" onclick="resetAll()">
+            🔄 Alles Zurücksetzen
+          </button>
+          <button class="btn btn-add" onclick="addFloor()">
+            ➕ Neue Etage
+          </button>
+        </div>
+        <div class="legend">
+          <div class="legend-item">
+            <div class="legend-circle" style="background: #ff4757"></div>
+            <span>Nicht erledigt</span>
+          </div>
+          <div class="legend-item">
+            <div class="legend-circle" style="background: #ffa502"></div>
+            <span>Am Aufräumen</span>
+          </div>
+          <div class="legend-item">
+            <div class="legend-circle" style="background: #2ed573"></div>
+            <span>Erledigt</span>
+          </div>
+          <div class="legend-item">
+            <div
+              class="legend-circle"
+              style="
+                background: #95a5a6;
+                color: white;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 20px;
+                font-weight: bold;
+              "
+            >
+              -
+            </div>
+            <span>Nicht zutreffend</span>
+          </div>
+        </div>
+      </div>
+      <div class="content" id="content">
+        <!-- Floors will be rendered here -->
+      </div>
+    </div>
+
+    <!-- Modal for adding/editing rooms -->
+    <div class="modal" id="roomModal">
+      <div class="modal-content">
+        <div class="modal-header" id="roomModalTitle">Raum hinzufügen</div>
+        <div class="form-group">
+          <label for="roomName">Raumname</label>
+          <input type="text" id="roomName" placeholder="z.B. Küche" />
+        </div>
+        <div class="modal-buttons">
+          <button class="btn btn-cancel" onclick="closeRoomModal()">
+            Abbrechen
+          </button>
+          <button class="btn btn-save" onclick="saveRoom()">Speichern</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal for adding/editing tasks -->
+    <div class="modal" id="taskModal">
+      <div class="modal-content">
+        <div class="modal-header">Aufgabe hinzufügen</div>
+        <div class="form-group">
+          <label for="taskName">Aufgabenname</label>
+          <input type="text" id="taskName" placeholder="z.B. Fenster putzen" />
+        </div>
+        <div class="modal-buttons">
+          <button class="btn btn-cancel" onclick="closeTaskModal()">
+            Abbrechen
+          </button>
+          <button class="btn btn-save" onclick="saveTask()">Speichern</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal for adding/editing floors -->
+    <div class="modal" id="floorModal">
+      <div class="modal-content">
+        <div class="modal-header" id="floorModalTitle">Etage hinzufügen</div>
+        <div class="form-group">
+          <label for="floorName">Etagenname</label>
+          <input type="text" id="floorName" placeholder="z.B. EG, 1. OG" />
+        </div>
+        <div class="modal-buttons">
+          <button class="btn btn-cancel" onclick="closeFloorModal()">
+            Abbrechen
+          </button>
+          <button class="btn btn-save" onclick="saveFloor()">Speichern</button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // Data structure
+      let data = {
+        floors: [],
+      };
+
+      let editingFloorIndex = null;
+      let editingRoomIndex = null;
+      let currentFloorIndex = null;
+
+      // Status constants
+      const STATUS = {
+        NOT_DONE: "not-done",
+        IN_PROGRESS: "in-progress",
+        DONE: "done",
+        NOT_APPLICABLE: "not-applicable",
+      };
+
+      // Initialize with default data
+      function initializeDefaultData() {
+        data = {
+          floors: [
+            {
+              name: "EG",
+              rooms: [
+                {
+                  name: "Gäste WC",
+                  tasks: [
+                    { name: "Aufräumen", status: STATUS.DONE },
+                    { name: "Reinigen", status: STATUS.NOT_DONE },
+                    { name: "Staubsaugen", status: STATUS.NOT_DONE },
+                    { name: "Wischen", status: STATUS.NOT_DONE },
+                  ],
+                },
+                {
+                  name: "Flur",
+                  tasks: [
+                    { name: "Aufräumen", status: STATUS.DONE },
+                    { name: "Reinigen", status: STATUS.NOT_APPLICABLE },
+                    { name: "Staubsaugen", status: STATUS.DONE },
+                    { name: "Wischen", status: STATUS.NOT_DONE },
+                  ],
+                },
+                {
+                  name: "Küche",
+                  tasks: [
+                    { name: "Aufräumen", status: STATUS.DONE },
+                    { name: "Reinigen", status: STATUS.NOT_APPLICABLE },
+                    { name: "Staubsaugen", status: STATUS.DONE },
+                    { name: "Wischen", status: STATUS.NOT_DONE },
+                  ],
+                },
+                {
+                  name: "Wohnzimmer",
+                  tasks: [
+                    { name: "Aufräumen", status: STATUS.DONE },
+                    { name: "Reinigen", status: STATUS.NOT_APPLICABLE },
+                    { name: "Staubsaugen", status: STATUS.DONE },
+                    { name: "Wischen", status: STATUS.NOT_DONE },
+                  ],
+                },
+                {
+                  name: "Treppenhaus",
+                  tasks: [
+                    { name: "Aufräumen", status: STATUS.DONE },
+                    { name: "Reinigen", status: STATUS.NOT_APPLICABLE },
+                    { name: "Staubsaugen", status: STATUS.DONE },
+                    { name: "Wischen", status: STATUS.NOT_DONE },
+                  ],
+                },
+              ],
+            },
+            {
+              name: "1. OG",
+              rooms: [
+                {
+                  name: "Bad",
+                  tasks: [
+                    { name: "Aufräumen", status: STATUS.NOT_DONE },
+                    { name: "Reinigen", status: STATUS.DONE },
+                    { name: "Staubsaugen", status: STATUS.DONE },
+                    { name: "Wischen", status: STATUS.NOT_DONE },
+                  ],
+                },
+                {
+                  name: "Flur",
+                  tasks: [
+                    { name: "Aufräumen", status: STATUS.DONE },
+                    { name: "Reinigen", status: STATUS.NOT_APPLICABLE },
+                    { name: "Staubsaugen", status: STATUS.DONE },
+                    { name: "Wischen", status: STATUS.NOT_DONE },
+                  ],
+                },
+                {
+                  name: "Kinderzimmer 1",
+                  tasks: [
+                    { name: "Aufräumen", status: STATUS.DONE },
+                    { name: "Reinigen", status: STATUS.NOT_APPLICABLE },
+                    { name: "Staubsaugen", status: STATUS.DONE },
+                    { name: "Wischen", status: STATUS.NOT_DONE },
+                  ],
+                },
+                {
+                  name: "Kinderzimmer 2",
+                  tasks: [
+                    { name: "Aufräumen", status: STATUS.DONE },
+                    { name: "Reinigen", status: STATUS.NOT_APPLICABLE },
+                    { name: "Staubsaugen", status: STATUS.DONE },
+                    { name: "Wischen", status: STATUS.NOT_DONE },
+                  ],
+                },
+                {
+                  name: "Büro",
+                  tasks: [
+                    { name: "Aufräumen", status: STATUS.NOT_DONE },
+                    { name: "Reinigen", status: STATUS.NOT_APPLICABLE },
+                    { name: "Staubsaugen", status: STATUS.NOT_DONE },
+                    { name: "Wischen", status: STATUS.NOT_DONE },
+                  ],
+                },
+                {
+                  name: "Treppenhaus",
+                  tasks: [
+                    { name: "Aufräumen", status: STATUS.DONE },
+                    { name: "Reinigen", status: STATUS.NOT_APPLICABLE },
+                    { name: "Staubsaugen", status: STATUS.DONE },
+                    { name: "Wischen", status: STATUS.NOT_DONE },
+                  ],
+                },
+              ],
+            },
+            {
+              name: "2. OG",
+              rooms: [
+                {
+                  name: "Bad",
+                  tasks: [
+                    { name: "Aufräumen", status: STATUS.DONE },
+                    { name: "Reinigen", status: STATUS.DONE },
+                    { name: "Staubsaugen", status: STATUS.DONE },
+                    { name: "Wischen", status: STATUS.NOT_DONE },
+                  ],
+                },
+                {
+                  name: "Flur",
+                  tasks: [
+                    { name: "Aufräumen", status: STATUS.DONE },
+                    { name: "Reinigen", status: STATUS.NOT_APPLICABLE },
+                    { name: "Staubsaugen", status: STATUS.DONE },
+                    { name: "Wischen", status: STATUS.NOT_DONE },
+                  ],
+                },
+                {
+                  name: "Schlafzimmer",
+                  tasks: [
+                    { name: "Aufräumen", status: STATUS.DONE },
+                    { name: "Reinigen", status: STATUS.NOT_APPLICABLE },
+                    { name: "Staubsaugen", status: STATUS.DONE },
+                    { name: "Wischen", status: STATUS.NOT_DONE },
+                  ],
+                },
+              ],
+            },
+          ],
+        };
+        saveData();
+      }
+
+      // Local Storage functions
+      function saveData() {
+        localStorage.setItem("haushaltsListe", JSON.stringify(data));
+      }
+
+      function loadData() {
+        const saved = localStorage.getItem("haushaltsListe");
+        if (saved) {
+          data = JSON.parse(saved);
+        } else {
+          initializeDefaultData();
+        }
+      }
+
+      // Render functions
+      function render() {
+        const content = document.getElementById("content");
+        content.innerHTML = "";
+
+        data.floors.forEach((floor, floorIndex) => {
+          const floorDiv = document.createElement("div");
+          floorDiv.className = "floor";
+
+          floorDiv.innerHTML = `
+                    <div class="floor-header">
+                        <span>${floor.name}</span>
+                        <div class="floor-header-buttons">
+                            <button class="btn-small" onclick="addRoom(${floorIndex})">➕ Raum</button>
+                            <button class="btn-small" onclick="addTaskToFloor(${floorIndex})">➕ Aufgabe</button>
+                            <button class="btn-small" onclick="editFloor(${floorIndex})">✏️</button>
+                            <button class="btn-small" onclick="deleteFloor(${floorIndex})">🗑️</button>
+                        </div>
+                    </div>
+                    <div class="rooms-container" id="floor-${floorIndex}">
+                    </div>
+                `;
+
+          content.appendChild(floorDiv);
+
+          const roomsContainer = document.getElementById(`floor-${floorIndex}`);
+
+          floor.rooms.forEach((room, roomIndex) => {
+            const roomDiv = document.createElement("div");
+            roomDiv.className = "room";
+
+            const tasksHTML = room.tasks
+              .map(
+                (task, taskIndex) => `
+                        <div class="task">
+                            <button class="task-delete-btn" onclick="deleteTask(${floorIndex}, ${roomIndex}, ${taskIndex})">×</button>
+                            <div class="task-name">${task.name}</div>
+                            <button class="status-btn status-${task.status}" 
+                                    onclick="toggleStatus(${floorIndex}, ${roomIndex}, ${taskIndex})">
+                                ${task.status === STATUS.NOT_APPLICABLE ? "-" : ""}
+                            </button>
+                        </div>
+                    `,
+              )
+              .join("");
+
+            roomDiv.innerHTML = `
+                        <div class="room-header">
+                            <div class="room-name">${room.name}</div>
+                            <div class="room-actions">
+                                <button class="btn-icon btn-edit" onclick="editRoom(${floorIndex}, ${roomIndex})">✏️</button>
+                                <button class="btn-icon btn-delete" onclick="deleteRoom(${floorIndex}, ${roomIndex})">🗑️</button>
+                            </div>
+                        </div>
+                        <div class="tasks">
+                            ${tasksHTML}
+                        </div>
+                    `;
+
+            roomsContainer.appendChild(roomDiv);
+          });
+        });
+      }
+
+      // Status toggle function
+      function toggleStatus(floorIndex, roomIndex, taskIndex) {
+        const task = data.floors[floorIndex].rooms[roomIndex].tasks[taskIndex];
+        const statusOrder = [
+          STATUS.NOT_DONE,
+          STATUS.IN_PROGRESS,
+          STATUS.DONE,
+          STATUS.NOT_APPLICABLE,
+        ];
+        const currentIndex = statusOrder.indexOf(task.status);
+        task.status = statusOrder[(currentIndex + 1) % statusOrder.length];
+        saveData();
+        render();
+      }
+
+      // Floor functions
+      function addFloor() {
+        editingFloorIndex = null;
+        document.getElementById("floorModalTitle").textContent =
+          "Etage hinzufügen";
+        document.getElementById("floorName").value = "";
+        document.getElementById("floorModal").classList.add("active");
+      }
+
+      function editFloor(floorIndex) {
+        editingFloorIndex = floorIndex;
+        document.getElementById("floorModalTitle").textContent =
+          "Etage bearbeiten";
+        document.getElementById("floorName").value =
+          data.floors[floorIndex].name;
+        document.getElementById("floorModal").classList.add("active");
+      }
+
+      function saveFloor() {
+        const name = document.getElementById("floorName").value.trim();
+        if (!name) {
+          alert("Bitte geben Sie einen Namen ein");
+          return;
+        }
+
+        if (editingFloorIndex !== null) {
+          data.floors[editingFloorIndex].name = name;
+        } else {
+          data.floors.push({
+            name: name,
+            rooms: [],
+          });
+        }
+
+        saveData();
+        render();
+        closeFloorModal();
+      }
+
+      function deleteFloor(floorIndex) {
+        if (confirm("Möchten Sie diese Etage wirklich löschen?")) {
+          data.floors.splice(floorIndex, 1);
+          saveData();
+          render();
+        }
+      }
+
+      function closeFloorModal() {
+        document.getElementById("floorModal").classList.remove("active");
+        editingFloorIndex = null;
+      }
+
+      // Room functions
+      function addRoom(floorIndex) {
+        currentFloorIndex = floorIndex;
+        editingRoomIndex = null;
+        document.getElementById("roomModalTitle").textContent =
+          "Raum hinzufügen";
+        document.getElementById("roomName").value = "";
+        document.getElementById("roomModal").classList.add("active");
+      }
+
+      function editRoom(floorIndex, roomIndex) {
+        currentFloorIndex = floorIndex;
+        editingRoomIndex = roomIndex;
+        document.getElementById("roomModalTitle").textContent =
+          "Raum bearbeiten";
+        document.getElementById("roomName").value =
+          data.floors[floorIndex].rooms[roomIndex].name;
+        document.getElementById("roomModal").classList.add("active");
+      }
+
+      function saveRoom() {
+        const name = document.getElementById("roomName").value.trim();
+        if (!name) {
+          alert("Bitte geben Sie einen Namen ein");
+          return;
+        }
+
+        if (editingRoomIndex !== null) {
+          data.floors[currentFloorIndex].rooms[editingRoomIndex].name = name;
+        } else {
+          data.floors[currentFloorIndex].rooms.push({
+            name: name,
+            tasks: [],
+          });
+        }
+
+        saveData();
+        render();
+        closeRoomModal();
+      }
+
+      function deleteRoom(floorIndex, roomIndex) {
+        if (confirm("Möchten Sie diesen Raum wirklich löschen?")) {
+          data.floors[floorIndex].rooms.splice(roomIndex, 1);
+          saveData();
+          render();
+        }
+      }
+
+      function closeRoomModal() {
+        document.getElementById("roomModal").classList.remove("active");
+        currentFloorIndex = null;
+        editingRoomIndex = null;
+      }
+
+      // Task functions
+      function addTaskToFloor(floorIndex) {
+        currentFloorIndex = floorIndex;
+        document.getElementById("taskName").value = "";
+        document.getElementById("taskModal").classList.add("active");
+      }
+
+      function saveTask() {
+        const name = document.getElementById("taskName").value.trim();
+        if (!name) {
+          alert("Bitte geben Sie einen Aufgabennamen ein");
+          return;
+        }
+
+        const floor = data.floors[currentFloorIndex];
+        floor.rooms.forEach((room) => {
+          room.tasks.push({
+            name: name,
+            status: STATUS.NOT_DONE,
+          });
+        });
+
+        saveData();
+        render();
+        closeTaskModal();
+      }
+
+      function deleteTask(floorIndex, roomIndex, taskIndex) {
+        if (confirm("Möchten Sie diese Aufgabe wirklich löschen?")) {
+          data.floors[floorIndex].rooms[roomIndex].tasks.splice(taskIndex, 1);
+          saveData();
+          render();
+        }
+      }
+
+      function closeTaskModal() {
+        document.getElementById("taskModal").classList.remove("active");
+        currentFloorIndex = null;
+      }
+
+      // Reset function
+      function resetAll() {
+        if (
+          confirm(
+            "Möchten Sie wirklich alle Daten zurücksetzen? Dies kann nicht rückgängig gemacht werden.",
+          )
+        ) {
+          initializeDefaultData();
+          render();
+        }
+      }
+
+      // Close modal when clicking outside
+      document.querySelectorAll(".modal").forEach((modal) => {
+        modal.addEventListener("click", (e) => {
+          if (e.target === modal) {
+            modal.classList.remove("active");
+          }
+        });
+      });
+
+      // Initialize
+      loadData();
+      render();
+    </script>
+  </body>
+</html>
